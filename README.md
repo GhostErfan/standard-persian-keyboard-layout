@@ -28,14 +28,6 @@ toggle off.
 omarchy plugin add https://github.com/GhostErfan/standard-persian-keyboard-layout.git --enable
 ```
 
-Or clone it straight into Omarchy's plugin directory:
-
-```bash
-git clone https://github.com/GhostErfan/standard-persian-keyboard-layout.git \
-  ~/.config/omarchy/plugins/io.github.ghosterfan.qalam
-omarchy plugin enable io.github.ghosterfan.qalam --section right
-```
-
 If the bar does not show the widget immediately, restart the shell (the bar
 blinks for a second; running apps are untouched):
 
