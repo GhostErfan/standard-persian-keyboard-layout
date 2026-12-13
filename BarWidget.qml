@@ -13,7 +13,7 @@ import qs.Ui
 // logins; the helper also applies it to the running session immediately.
 BarWidget {
   id: root
-  moduleName: "ghosterfan.qalam"
+  moduleName: "io.github.ghosterfan.qalam"
 
   readonly property string pluginDir: {
     var url = String(Qt.resolvedUrl("."))
@@ -87,7 +87,8 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "󰥻"
+    // Filled MDI keyboard: the same glyph the Omarchy OSD uses for a layout change.
+    text: "󰌌"
     active: root.enabled
     tooltipText: root.enabled ? strings.t("tooltip.on") : strings.t("tooltip.off")
     onPressed: function(mouseButton) {

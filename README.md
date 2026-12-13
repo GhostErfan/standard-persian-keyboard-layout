@@ -32,8 +32,8 @@ Or clone it straight into Omarchy's plugin directory:
 
 ```bash
 git clone https://github.com/GhostErfan/standard-persian-keyboard-layout.git \
-  ~/.config/omarchy/plugins/ghosterfan.qalam
-omarchy plugin enable ghosterfan.qalam --section right
+  ~/.config/omarchy/plugins/io.github.ghosterfan.qalam
+omarchy plugin enable io.github.ghosterfan.qalam --section right
 ```
 
 If the bar does not show the widget immediately, restart the shell (the bar
@@ -49,8 +49,10 @@ omarchy restart shell
 - Flip **Standard Persian layout** on or off.
 - Use `Alt` + `Shift` to switch between English and Persian.
 
-The icon is drawn in the urgent color while the layout is enabled.
+The icon is the filled keyboard glyph Omarchy already uses for layout changes.
 Right-clicking the bar icon toggles it without opening the card.
+
+![The card open on the bar](docs/card.png)
 
 ## What it changes
 
@@ -77,7 +79,7 @@ Hyprland will use — including changes made by `omarchy setup keyboard`.
 ## Uninstall
 
 ```bash
-omarchy plugin remove ghosterfan.qalam
+omarchy plugin remove io.github.ghosterfan.qalam
 ```
 
 Removing the plugin does **not** rewrite your keyboard configuration; flip the
