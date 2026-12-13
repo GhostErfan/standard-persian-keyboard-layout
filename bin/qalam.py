@@ -143,10 +143,13 @@ def update_config(text: str, want: bool) -> tuple[str, list[tuple[str, str]]]:
     if line_end < 0:
         line_end = len(text)
     tail = text[layout.end():line_end]
-    needs_comma = "," not in tail.split("--", 1)[0]
+    code = tail.split("--", 1)[0]
+    # Lua accepts "," or ";" between table fields; only add a comma when the
+    # line has neither, so an existing ";" is never doubled up.
+    separated = bool(re.search(r"[,;]", code))
 
     layout_line = normalized_line(indent, "kb_layout", layouts)
-    if needs_comma:
+    if not separated:
         layout_line += ","
 
     edits: list[tuple[int, int, str]] = [
@@ -211,12 +214,15 @@ def validate_staged(path: str) -> None:
     """Refuse to replace input.lua with a file Lua cannot parse.
 
     ``luac -p`` only parses; for a plain ``lua`` interpreter the staged file is
-    fed on stdin and loaded without being run. When no Lua tool is installed the
-    check is skipped.
+    fed on stdin and loaded without being run. Validation fails closed: when no
+    Lua tool can be found or started, nothing is written. Lua is a dependency
+    of Hyprland, so a working Lua config always has a parser available.
     """
     lua = lua_binary()
     if lua is None:
-        return
+        raise QalamError(
+            "refusing to write without validation: no lua or luac binary found"
+        )
     try:
         if Path(lua).name == "luac":
             result = subprocess.run(
@@ -242,8 +248,8 @@ def validate_staged(path: str) -> None:
                     timeout=10,
                     check=False,
                 )
-    except (OSError, subprocess.SubprocessError):
-        return
+    except (OSError, subprocess.SubprocessError) as error:
+        raise QalamError(f"refusing to write without validation: {error}") from error
     if result.returncode != 0:
         output = (result.stderr or result.stdout).strip().splitlines()
         detail = output[-1] if output else "Lua parse error"

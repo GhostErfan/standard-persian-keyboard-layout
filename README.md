@@ -57,7 +57,8 @@ The helper (`bin/qalam.py`) edits only the **last** (effective) `kb_layout` /
   when none is set).
 - **Off**: removes the `ir` entry and keeps every other layout untouched.
 - The result is staged in a temporary file and parsed by Lua before it replaces
-  the original, so a malformed `input.lua` can never be left behind.
+  the original, so a malformed `input.lua` can never be left behind; if no Lua
+  parser is available the helper refuses to write.
 - Every other line is preserved.
 - The running Hyprland session is updated with `hyprctl keyword`, so no
   logout is needed.
