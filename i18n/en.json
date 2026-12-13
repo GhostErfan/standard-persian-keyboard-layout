@@ -1,0 +1,10 @@
+{
+  "tooltip.on": "Standard Persian keyboard: on",
+  "tooltip.off": "Standard Persian keyboard: off",
+  "popup.title": "Qalam — Persian keyboard",
+  "popup.toggle": "Standard Persian layout",
+  "popup.toggle.description": "Adds Persian (ISIRI 9147): Shift+7 gives ، and M gives پ. Switch layouts with Alt+Shift.",
+  "error.status": "Could not read the keyboard layout state.",
+  "error.action": "Could not change the keyboard layout.",
+  "error.apply": "Saved, but the running session did not pick it up. Reload Hyprland or log in again."
+}

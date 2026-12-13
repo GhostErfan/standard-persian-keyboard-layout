@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "ghosterfan.qalam",
+  "name": "Qalam (Standard Persian Keyboard Layout)",
+  "version": "1.0.0",
+  "author": "GhostErfan",
+  "license": "MIT",
+  "description": "Qalam adds the standard Persian (ISIRI 9147) keyboard layout to Hyprland with one bar toggle.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Qalam",
+    "description": "One toggle for the standard Persian keyboard layout (ISIRI 9147).",
+    "category": "System",
+    "aliases": [
+      "standard persian keyboard layout",
+      "standard-persian-keyboard-layout",
+      "persian",
+      "farsi",
+      "keyboard",
+      "layout",
+      "keymap",
+      "qalam",
+      "قلم"
+    ],
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
