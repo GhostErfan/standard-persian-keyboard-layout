@@ -4,6 +4,8 @@
 single on/off switch that adds or removes the **standard Persian keyboard
 layout**.
 
+![Qalam's card on the Omarchy bar](preview.png)
+
 "Standard Persian" here is XKB's built-in `ir` layout with its `pes` variant
 (ISIRI 9147) — the same mapping Windows calls *Persian (Standard)*:
 
@@ -34,10 +36,11 @@ git clone https://github.com/GhostErfan/standard-persian-keyboard-layout.git \
 omarchy plugin enable ghosterfan.qalam --section right
 ```
 
-If the bar does not show the widget immediately, reload the shell plugins:
+If the bar does not show the widget immediately, restart the shell (the bar
+blinks for a second; running apps are untouched):
 
 ```bash
-omarchy-shell shell reloadPlugins
+omarchy restart shell
 ```
 
 ## Use
