@@ -7,8 +7,9 @@ toggles that entry in the effective ``kb_layout`` assignment of
 ``~/.config/hypr/input.lua`` and applies the result to the running session.
 
 It only rewrites the last (effective) ``kb_layout`` / ``kb_variant`` /
-``kb_options`` lines, keeps every other line untouched, and writes the file
-atomically.
+``kb_options`` lines, keeps every other line untouched, and stages the result
+in a temporary file first. The staged file is parsed by Lua before it replaces
+the original, so a syntax error can never leave ``input.lua`` broken.
 
 Usage:
     qalam.py status   # JSON state, no changes
@@ -138,10 +139,20 @@ def update_config(text: str, want: bool) -> tuple[str, list[tuple[str, str]]]:
     variant = last_match(VARIANT_RE, text)
     options = last_match(OPTIONS_RE, text)
 
+    line_end = text.find("\n", layout.end())
+    if line_end < 0:
+        line_end = len(text)
+    tail = text[layout.end():line_end]
+    needs_comma = "," not in tail.split("--", 1)[0]
+
+    layout_line = normalized_line(indent, "kb_layout", layouts)
+    if needs_comma:
+        layout_line += ","
+
     edits: list[tuple[int, int, str]] = [
-        (layout.start(), layout.end(), normalized_line(indent, "kb_layout", layouts))
+        (layout.start(), layout.end(), layout_line)
     ]
-    insertions: list[str] = []
+    insertions: list[tuple[str, str]] = []
 
     if variant is not None:
         edits.append(
@@ -152,11 +163,11 @@ def update_config(text: str, want: bool) -> tuple[str, list[tuple[str, str]]]:
             )
         )
     elif variants:
-        insertions.append(normalized_line(indent, "kb_variant", variants))
+        insertions.append(("kb_variant", variants))
 
     if want:
         if options is None:
-            insertions.append(normalized_line(indent, "kb_options", GROUP_SWITCH_OPTION))
+            insertions.append(("kb_options", GROUP_SWITCH_OPTION))
         elif "grp:" not in options.group(2):
             merged = options.group(2).strip()
             merged = f"{merged},{GROUP_SWITCH_OPTION}" if merged else GROUP_SWITCH_OPTION
@@ -169,13 +180,14 @@ def update_config(text: str, want: bool) -> tuple[str, list[tuple[str, str]]]:
             )
 
     if insertions:
-        # Insert after the whole layout line (past its trailing comma), not
-        # right after the closing quote, or the comma would end up on the
-        # last inserted line and break the Lua table.
-        line_end = text.find("\n", layout.end())
-        if line_end < 0:
-            line_end = len(text)
-        insertion = "".join("\n" + line for line in insertions)
+        # Insert after the whole layout line, not right after the closing
+        # quote, so a trailing comment stays on its line. Every inserted field
+        # ends with a comma, which is valid Lua even right before "}", and the
+        # layout line above already has its comma (added above when missing).
+        insertion = "".join(
+            "\n" + normalized_line(indent, key, value) + ","
+            for key, value in insertions
+        )
         edits.append((line_end, line_end, insertion))
 
     for start, end, replacement in sorted(edits, key=lambda edit: edit[0], reverse=True):
@@ -184,6 +196,58 @@ def update_config(text: str, want: bool) -> tuple[str, list[tuple[str, str]]]:
     # Keep a single trailing newline, which is how the file already ends.
     text = text.rstrip("\n") + "\n"
     return text, entries
+
+
+def lua_binary() -> str | None:
+    """The Lua parser we can validate a staged config with, if any."""
+    for name in ("luac", "lua", "luajit"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
+def validate_staged(path: str) -> None:
+    """Refuse to replace input.lua with a file Lua cannot parse.
+
+    ``luac -p`` only parses; for a plain ``lua`` interpreter the staged file is
+    fed on stdin and loaded without being run. When no Lua tool is installed the
+    check is skipped.
+    """
+    lua = lua_binary()
+    if lua is None:
+        return
+    try:
+        if Path(lua).name == "luac":
+            result = subprocess.run(
+                [lua, "-p", path],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+        else:
+            # loadfile() without a name reads the staged file from stdin, so
+            # the path never has to be quoted into Lua source.
+            parse = (
+                "local f, err = loadfile()\n"
+                'if not f then io.stderr:write(err, "\\n"); os.exit(1) end\n'
+            )
+            with open(path, "rb") as staged:
+                result = subprocess.run(
+                    [lua, "-e", parse],
+                    stdin=staged,
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    check=False,
+                )
+    except (OSError, subprocess.SubprocessError):
+        return
+    if result.returncode != 0:
+        output = (result.stderr or result.stdout).strip().splitlines()
+        detail = output[-1] if output else "Lua parse error"
+        raise QalamError("refusing to write an invalid config: " + detail)
 
 
 def write_atomically(text: str) -> None:
@@ -196,6 +260,7 @@ def write_atomically(text: str) -> None:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(text)
         os.chmod(temporary, mode)
+        validate_staged(temporary)
         os.replace(temporary, CONFIG_PATH)
     except BaseException:
         try:

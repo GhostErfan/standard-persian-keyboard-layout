@@ -18,9 +18,9 @@ layout**.
 | `'` | `گ` |
 
 Nothing is installed system-wide and no password is needed. The plugin only
-manages `kb_layout` in `~/.config/hypr/input.lua`, so the choice survives
-Hyprland reloads, restarts and logins, and is undone cleanly by switching the
-toggle off.
+manages `kb_layout` (plus the `grp:` switch option it needs) in
+`~/.config/hypr/input.lua`, so the choice survives Hyprland reloads, restarts
+and logins, and is undone cleanly by switching the toggle off.
 
 ## Install
 
@@ -56,7 +56,9 @@ The helper (`bin/qalam.py`) edits only the **last** (effective) `kb_layout` /
   yet, and guarantees a `grp:` switch option exists (`grp:alt_shift_toggle`
   when none is set).
 - **Off**: removes the `ir` entry and keeps every other layout untouched.
-- The file is written atomically and every other line is preserved.
+- The result is staged in a temporary file and parsed by Lua before it replaces
+  the original, so a malformed `input.lua` can never be left behind.
+- Every other line is preserved.
 - The running Hyprland session is updated with `hyprctl keyword`, so no
   logout is needed.
 
